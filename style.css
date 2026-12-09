@@ -31,3 +31,23 @@
 @keyframes burstAway{0%{transform:translate(-50%,35%) rotate(90deg)}30%{transform:translate(-50%,35%) rotate(90deg)}48%{transform:translate(-30%,-80%) rotate(130deg)}100%{transform:translate(90%,-110%) rotate(250deg)}}
 @keyframes burstActor{0%{transform:translate(-50%,20%) scale(.25);opacity:0}35%{transform:translate(-50%,0) scale(1.25);opacity:1}65%{transform:translate(-50%,-20%) scale(1.5);opacity:.8}100%{transform:translate(-50%,-30%) scale(1.7);opacity:0}}
 @media(prefers-reduced-motion:reduce){.launching[data-motion] .bag,.launching[data-motion] #eventActor{animation:none}}
+
+/* v0.1.4: attached table art and three new event motions. */
+.launching[data-event=chabudai] #eventActor{width:44%;height:34%;bottom:25%;animation:tableImpact .85s ease-out both;filter:drop-shadow(1px 3px 2px #49372455)}
+#eventActor .tableAngle,#eventActor .tableSide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#eventActor .tableAngle{animation:tableAngle .85s linear both}#eventActor .tableSide{animation:tableSide .85s linear both}
+@keyframes tableImpact{0%{transform:translate(-220%,10%) rotate(-35deg);opacity:0}22%{opacity:1}36%{transform:translate(-85%,0) rotate(15deg);opacity:1}58%{transform:translate(-30%,-15%) rotate(155deg);opacity:1}100%{transform:translate(80%,-50%) rotate(320deg);opacity:0}}
+@keyframes tableAngle{0%,39%,72%,100%{opacity:1}45%,65%{opacity:0}}@keyframes tableSide{0%,39%,72%,100%{opacity:0}45%,65%{opacity:1}}
+.launching[data-event=marimo] #eventActor{font-size:clamp(125px,65vw,250px);bottom:8%;animation:marimoRoll .85s ease-out both}
+@keyframes marimoRoll{0%{transform:translate(-150%,10%) rotate(-150deg);opacity:0}18%{opacity:1}40%{transform:translate(-75%,0) rotate(40deg);opacity:1}74%{opacity:1}100%{transform:translate(55%,10%) rotate(290deg);opacity:0}}
+.launching[data-event=sheep] #eventActor{width:100%;height:65%;left:0;bottom:10%;animation:none;filter:none}
+.crowActor,.sheepActor{position:absolute;display:block;filter:drop-shadow(1px 3px 2px #49372455);line-height:1}
+.crowActor{left:25%;top:0;font-size:clamp(30px,12vw,60px);animation:crowExit .85s linear both}.sheepActor{left:30%;bottom:22%;font-size:clamp(55px,23vw,100px);animation:sheepRush .85s ease-out both}
+.launching[data-event=sheep] .bag{animation:sheepRebound .85s ease-out both}
+@keyframes crowExit{0%{transform:translate(-130%,25%);opacity:1}25%{transform:translate(250%,-60%);opacity:1}35%,100%{transform:translate(500%,-120%);opacity:0}}
+@keyframes sheepRush{0%,24%{transform:translateX(-250%);opacity:0}35%{opacity:1}53%{transform:translateX(0);opacity:1}77%{transform:translateX(55%);opacity:1}100%{transform:translateX(180%);opacity:0}}
+@keyframes sheepRebound{0%,45%{transform:translate(-65%,25%) rotate(75deg)}55%{transform:translate(-35%,20%) rotate(115deg) scale(1.1,.9)}100%{transform:translate(110%,-65%) rotate(380deg)}}
+.launching[data-event=hinoki] #eventActor{animation:hinokiSwing .85s ease-out both}
+@keyframes hinokiSwing{0%{transform:translate(-135%,70%) rotate(-80deg);opacity:0}20%{opacity:1}40%{transform:translate(-85%,0) rotate(35deg);opacity:1}58%{transform:translate(-75%,-70%) rotate(100deg);opacity:1}100%{transform:translate(-45%,-40%) rotate(150deg);opacity:0}}
+.distanceBreakdown{background:white;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:13px;overflow-wrap:anywhere}.distanceBreakdown h3{font-size:14px;margin:0 0 5px}.distanceFormula{line-height:1.5;font-variant-numeric:tabular-nums}.distanceFormula div:last-child{font-weight:800;color:#a84524}.distanceTotal{margin-top:5px;padding-top:5px;border-top:1px solid var(--line);font-weight:700;color:#85583a}.eventRow strong{flex-shrink:0;max-width:50%;text-align:right;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.launching[data-event] #eventActor,.launching[data-event] .bag,.crowActor,.sheepActor,#eventActor .tableAngle,#eventActor .tableSide{animation:none}.launching[data-event=chabudai] #eventActor{transform:translateX(-80%)}#eventActor .tableSide{display:none}.launching[data-event=marimo] #eventActor{transform:translateX(-70%)}.launching[data-event=hinoki] #eventActor{transform:translateX(-100%)}}

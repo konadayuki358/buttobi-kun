@@ -36,7 +36,10 @@ const NEW_EVENTS=[
 ['morning','朝のモーニング便','☕🍞',0,null,18,11500,'トーストが飛んできてふわっと押し出した！','float','morning'],
 ['night','夜更かしおばけ','🌙👻',0,null,18,14000,'着地前におばけがびっくりさせて加速！','hit','night'],
 ['pinch_oni','代打、鬼！','👹🏏',0,null,6,32000,'野球少年のあと、鬼が代打でさらに打ち返した！','home','after_baseball'],
-['table_cat','ちゃぶ台の下から猫','🪵🐈',0,null,6,12500,'ちゃぶ台の下から猫が出てきて最後にひと押し！','hit','after_chabudai']
+['table_cat','ちゃぶ台の下から猫','🪵🐈',0,null,6,12500,'ちゃぶ台の下から猫が出てきて最後にひと押し！','hit','after_chabudai'],
+['marimo','超巨大マリモがぶつかってきた！','🟢',0,null,15,17500,'超巨大マリモがゴロゴロ転がってきて弾き飛ばした！','roll'],
+['sheep','めちゃくちゃ強い羊のタックルだ！','🐦‍⬛🐑',0,null,8,30000,'カラスが飛び去った直後、羊が猛ダッシュでタックル！','home'],
+['hinoki','ヒノキの棒でホームラン！','🪵',0,null,10,22000,'ヒノキの棒でカキーン！ と打ち上げられた！','home']
 ].map(([id,name,icon,min,max,weight,bp,desc,motion,condition])=>({id,name,icon,min,max,weight,bp,desc,motion,condition,group:condition?'special':max===null?'common':'distance',legacy:false}));
 EVENTS.push(...NEW_EVENTS);
 const CONDITION_HINTS={odd:'奇数km帯で遭遇するかも（1km以上）',even:'偶数km帯で遭遇するかも（1km以上）',jackpot:'着地予定の整数mが77・777・7,777mで遭遇するかも',morning:'朝5:00〜10:59に遭遇するかも',night:'夜20:00〜翌4:59に遭遇するかも',after_baseball:'あるイベントの直後に遭遇するかも',after_chabudai:'あるイベントの直後に遭遇するかも'};
@@ -50,7 +53,7 @@ const maxGain=()=>S.found.length+1,gain=()=>S.gain==null?maxGain():clamp(S.gain,
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S,(_,v)=>typeof v==='bigint'?v.toString():v));$('storageStatus').textContent=preview?'プレビュー専用セーブ（端末・ブラウザ内）':'端末内に自動保存中'}catch{$('storageStatus').textContent='この環境では保存できません。再読み込みで記録が消える可能性があります。'}}
 function stats(){$('power').textContent=fmt(S.power);$('gain').textContent='+'+fmt(gain());$('best').textContent=dist(S.best);$('totalTaps').textContent=fmt(S.taps);$('trainBook').textContent=`${EVENTS.filter(e=>S.found.includes(e.id)).length}/${EVENTS.length}`}
 function powerUI(){$('usePower').value=used().toString();$('powerHint').textContent=S.use==null?'最大にすると成長に自動追従中':'固定値で使用（総パンチ力は減りません）'}
-const hint=e=>CONDITION_HINTS[e.condition]||(e.max===null?'どこでも遭遇するかも':(e.min>=1000?`${e.min/1000}〜${e.max/1000}km`:`${fmt(e.min)}〜${fmt(e.max)}m`)+'地点で遭遇するかも');
+const hint=e=>(CONDITION_HINTS[e.condition]||(e.max===null?'どこでも遭遇するかも':(e.min>=1000?`${e.min/1000}〜${e.max/1000}km`:`${fmt(e.min)}〜${fmt(e.max)}m`)+'地点で遭遇するかも'))+(isDistanceEvent(e)?'（条件一致で優先発生）':'');
 function book(){const n=EVENTS.filter(e=>S.found.includes(e.id)).length;$('bookCount').textContent=`${n}/${EVENTS.length}`;$('bookFill').style.width=100*n/EVENTS.length+'%';$('bookList').replaceChildren();for(const [title,items] of [['共通イベント',EVENTS.filter(e=>e.group==='common')],['地点限定イベント',EVENTS.filter(e=>e.group==='distance')],['条件限定イベント',EVENTS.filter(e=>e.group==='special')]]){let g=document.createElement('div');g.className='bookGroup';g.textContent=title;$('bookList').append(g);for(const e of items){let seen=S.found.includes(e.id),row=document.createElement('div'),icon=document.createElement('div'),info=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');row.className='bookEntry';icon.className='bookIcon';icon.textContent=seen?e.icon:'？';b.textContent=seen?e.name:'？？？';sm.textContent=hint(e)+(seen?` / ×${e.bp/10000}`:'');info.append(b,sm);if(seen){let d=document.createElement('small');d.textContent=e.desc;info.append(d)}row.append(icon,info);$('bookList').append(row)}}}
 function options(){$('sound').checked=S.sound;$('gainInput').value=gain();$('gainInput').max=maxGain();$('gainHint').textContent=`1〜${maxGain()}（最大設定は自動追従）`;save()}
 function busy(){return ['tapping','charge','flight','event','landing'].includes(phase)&&screen==='launch'}
@@ -80,7 +83,11 @@ function bagMove(e){let now=performance.now();if(phase==='tapping'){let p=presse
 function bagEnd(e){let now=performance.now(),p=presses.get(e.pointerId);if(phase==='tapping'&&p&&now-p.start>=C.earlyHoldMs&&e.type==='pointerup')startCharge(p,now);active.delete(e.pointerId);presses.delete(e.pointerId);if(hold?.id===e.pointerId){updateCharge(now);held=charge*C.chargeMs;hold=null;cancelAnimationFrame(raf);stopChargeSound()}}
 function clearEvent(){const arena=$('launchArena');arena.removeAttribute('data-event');arena.removeAttribute('data-motion');$('eventActor').hidden=true; $('eventActor').textContent='';$('eventToast').hidden=true}
 const actors={cat:'🐈',kick:'👨 🦶',sneeze:'💨',pot:'🪴',baseball:'🧢 ⚾',trampoline:'🟠',truck:'🚚',sayonara:'🧢 ⚾'};
-function eventScene(e,delta){let arena=$('launchArena'),actor=$('eventActor');clearEvent();arena.classList.remove('flying');void arena.offsetWidth;arena.classList.add('flying');arena.dataset.event=e.id;if(e.motion)arena.dataset.motion=e.motion;actor.textContent=actors[e.id]||e.icon;actor.hidden=false;$('eventToast').hidden=false;$('eventToast').textContent=`${e.name}${/[！!?？]$/.test(e.name)?'':'！'} +${dist(delta)}（×${e.bp/10000}）`}
+function eventScene(e,delta){let arena=$('launchArena'),actor=$('eventActor');clearEvent();arena.classList.remove('flying');void arena.offsetWidth;arena.classList.add('flying');arena.dataset.event=e.id;if(e.motion)arena.dataset.motion=e.motion;if(e.id==='chabudai'){
+ for(const [src,cls] of [['assets/table-angle.png','tableAngle'],['assets/table-side.png','tableSide']]){const img=document.createElement('img');img.src=src;img.className=cls;img.alt='';actor.append(img)}
+}else if(e.id==='sheep'){
+ for(const [emoji,cls] of [['🐦‍⬛','crowActor'],['🐑','sheepActor']]){const el=document.createElement('span');el.textContent=emoji;el.className=cls;actor.append(el)}
+}else actor.textContent=actors[e.id]||e.icon;actor.hidden=false;$('eventToast').hidden=false;$('eventToast').textContent=`${e.name}${/[！!?？]$/.test(e.name)?'':'！'} +${dist(delta)}（×${e.bp/10000}）`}
 function weighted(items,w){let r=Math.random()*items.reduce((s,x)=>s+w(x),0);for(const x of items){r-=w(x);if(r<0)return x}return items.at(-1)}
 function baseDistance(p,t,c,s){return p*1000n*(10000n+BigInt(t)*BigInt(C.tapBP))*BigInt(10000+Math.round(c*C.chargeBP))*BigInt(10000+Math.round(s*C.swipeBP))/1000000000000n}
 function eligible(e,mm,previousId,hour){
@@ -97,17 +104,48 @@ function eligible(e,mm,previousId,hour){
  default:return true;
  }
 }
-function draw(mm,previousId=null,hour=new Date().getHours()){
- const pool=EVENTS.filter(e=>eligible(e,mm,previousId,hour)&&e.weight>0);
- const old=pool.filter(e=>e.legacy),fresh=pool.filter(e=>!e.legacy);
+// All metre/km-based conditions (including legacy distance events) are guaranteed,
+// subject to the 3-event limit. Narrow conditions take precedence within discovery status.
+function isDistanceEvent(e){return e.max!==null||['odd','even','jackpot'].includes(e.condition)}
+function distancePriority(e){return e.condition==='jackpot'?-1:e.max!==null?e.max-e.min:Infinity}
+function nextEvent(mm,history,found,randomCount,hour=new Date().getHours()){
+ if(history.length>=3)return null;
+ const usedIds=new Set(history),last=history.at(-1)??null;
+ const pool=EVENTS.filter(e=>!usedIds.has(e.id)&&eligible(e,mm,last,hour));
+ const guaranteed=pool.filter(isDistanceEvent).sort((a,b)=>{
+  const discovery=Number(found.includes(a.id))-Number(found.includes(b.id));
+  if(discovery)return discovery;
+  const pa=distancePriority(a),pb=distancePriority(b);
+  return pa<pb?-1:pa>pb?1:0; // stable event definition order for exact ties
+ });
+ // Without this narrow exception, baseball's successor distance always has
+ // another forced event, making its immediate follow-up impossible to collect.
+ // Reserve two remaining slots: rare follow-up first, then recheck distance.
+ if(guaranteed.length&&last==='baseball'&&history.length===1&&randomCount===3){
+  const candidate=drawWeightedPool(pool.filter(e=>e.weight>0));
+  if(candidate?.id==='pinch_oni')return candidate;
+ }
+ if(guaranteed.length)return guaranteed[0];
+ // Guaranteed events occupy the same slots; random count is the original baseline.
+ if(history.length>=randomCount)return null;
+ return drawWeightedPool(pool.filter(e=>!isDistanceEvent(e)&&e.weight>0));
+}
+function drawWeightedPool(random){
+ const old=random.filter(e=>e.legacy),fresh=random.filter(e=>!e.legacy);
  if(!old.length&&!fresh.length)return null;
- // Reserve 65% of draws for legacy events when both pools are available.
  const group=!old.length?fresh:!fresh.length?old:Math.random()<C.newPoolChance?fresh:old;
  return weighted(group,e=>e.weight);
 }
+function multiplierText(bp){const n=BigInt(bp);const whole=n/10000n,frac=(n%10000n).toString().padStart(4,'0').replace(/0{1,2}$/,'');return `${fmt(whole)}.${frac.padEnd(2,'0')}`}
+function breakdown(p,t,c,s,base){
+ const tapBP=10000n+BigInt(t)*BigInt(C.tapBP),chargeBP=10000+Math.round(c*C.chargeBP),swipeBP=10000+Math.round(s*C.swipeBP);
+ const percent=c>=1?'MAX':`${(c*100).toFixed(2).replace(/\.?0+$/,'')}%`;
+ return [`基礎 ${dist(p*1000n)}`,`連打 ${multiplierText(tapBP)}倍（${fmt(t)}回）`,`チャージ ${multiplierText(chargeBP)}倍（${percent}）`,`スワイプ ${multiplierText(swipeBP)}倍`,`イベント前 ${dist(base)}`];
+}
+function renderBreakdown(p,t,c,s,base,final){const parts=breakdown(p,t,c,s,base),box=$('distanceBreakdown');box.replaceChildren();const title=document.createElement('h3');title.textContent='飛距離の内訳';box.append(title);const formula=document.createElement('div');formula.className='distanceFormula';parts.forEach((part,i)=>{const line=document.createElement('div');line.textContent=(i===0?'':i===4?'＝ ':'× ')+part;formula.append(line)});box.append(formula);const total=document.createElement('div');total.className='distanceTotal';total.textContent=`イベントによる追加 +${dist(final-base)} → 最終 ${dist(final)}`;box.append(total)}
 function animate(from,to,ms,k){return new Promise(resolve=>{const start=performance.now();function frame(t){if(k!==token){resolve(false);return}const f=clamp((t-start)/ms,0,1);$('flightDistance').textContent=dist(from+(to-from)*BigInt(Math.round(f*10000))/10000n);if(f>=1)resolve(true);else raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame)})}
 function row(text,right){let r=document.createElement('div');r.className='eventRow';let a=document.createElement('span');a.textContent=text;r.append(a);if(right){let b=document.createElement('strong');b.textContent=right;r.append(b)}$('resultDetails').append(r);return a}
-async function launch(swipe){if(phase!=='charge')return;updateCharge(performance.now());cancelAnimationFrame(raf);stopChargeSound();hold=null;presses.clear();phase='flight';let k=++token,p=used(),base=baseDistance(p,taps,charge,swipe),distance=base,count=weighted([0,1,2,3],i=>C.countWeights[i]),events=[],bestBefore=S.best;launchFist();$('bagImage').src='assets/side.png';$('launchArena').classList.add('flying');$('flightDistance').hidden=false;$('flightDistance').textContent='0 m';$('meter').hidden=true;status('飛行中','ぶっとべ！','飛行中…');beep('launch');if(!await animate(0n,base,C.flightMs,k))return;for(let i=0;i<count;i++){phase='event';let e=draw(distance,events.at(-1)?.e.id??null);if(!e)break;let before=distance;distance=distance*BigInt(e.bp)/10000n;events.push({e,before,after:distance});eventScene(e,distance-before);status(`イベント ${i+1}/${count}`,'追撃！','+'+dist(distance-before));beep('event');if(!await animate(before,distance,C.eventMs,k))return}phase='landing';clearEvent();$('launchArena').classList.remove('flying');$('launchArena').classList.add('landed');$('eventToast').hidden=true;status('着地','着地！','記録確定');await new Promise(r=>setTimeout(r,C.landMs));if(k!==token)return;let newIds=new Set();for(let x of events){if(!S.found.includes(x.e.id)){S.found.push(x.e.id);newIds.add(x.e.id)}}S.launches++;S.totalDistance+=distance;S.mostTaps=Math.max(S.mostTaps,taps);if(distance>S.best)S.best=distance;save();stats();phase='result';lock(false);for(let id of ['roundLine','launchArena','playStatus'])$(id).hidden=true;$('result').hidden=false;$('phaseTag').textContent='結果';$('resultDistance').textContent=dist(distance);$('recordLabel').textContent=(distance>bestBefore?'新記録！ / ':'')+'最高 '+dist(S.best);$('resultDetails').replaceChildren();row(`使用 ${fmt(p)} / 連打 ${taps} / イベント前 ${dist(base)}`);if(!events.length)row('今回はイベントなし');let marked=new Set();for(let {e,before,after} of events){let a=row(e.icon+' '+e.name,'+'+dist(after-before));if(newIds.has(e.id)&&!marked.has(e.id)){let b=document.createElement('span');b.className='new';b.textContent=' NEW';a.append(b);marked.add(e.id)}}if(newIds.size){let a=row(`新規登録 ${newIds.size}種類！ 最大鍛錬量 +${maxGain()}`);a.id='discovery'}window.scrollTo(0,0)}
+async function launch(swipe){if(phase!=='charge')return;updateCharge(performance.now());cancelAnimationFrame(raf);stopChargeSound();hold=null;presses.clear();phase='flight';let k=++token,p=used(),roundTaps=taps,roundCharge=charge,base=baseDistance(p,roundTaps,roundCharge,swipe),distance=base,count=weighted([0,1,2,3],i=>C.countWeights[i]),events=[],bestBefore=S.best;launchFist();$('bagImage').src='assets/side.png';$('launchArena').classList.add('flying');$('flightDistance').hidden=false;$('flightDistance').textContent='0 m';$('meter').hidden=true;status('飛行中','ぶっとべ！','飛行中…');beep('launch');if(!await animate(0n,base,C.flightMs,k))return;for(let i=0;i<3;i++){let e=nextEvent(distance,events.map(x=>x.e.id),S.found,count);if(!e)break;phase='event';let before=distance;distance=distance*BigInt(e.bp)/10000n;events.push({e,before,after:distance});eventScene(e,distance-before);status(`イベント ${i+1} / 最大3`,'追撃！','+'+dist(distance-before));beep('event');if(!await animate(before,distance,C.eventMs,k))return}phase='landing';clearEvent();$('launchArena').classList.remove('flying');$('launchArena').classList.add('landed');$('eventToast').hidden=true;status('着地','着地！','記録確定');await new Promise(r=>setTimeout(r,C.landMs));if(k!==token)return;let newIds=new Set();for(let x of events){if(!S.found.includes(x.e.id)){S.found.push(x.e.id);newIds.add(x.e.id)}}S.launches++;S.totalDistance+=distance;S.mostTaps=Math.max(S.mostTaps,taps);if(distance>S.best)S.best=distance;save();stats();phase='result';lock(false);for(let id of ['roundLine','launchArena','playStatus'])$(id).hidden=true;$('result').hidden=false;$('phaseTag').textContent='結果';$('resultDistance').textContent=dist(distance);$('recordLabel').textContent=(distance>bestBefore?'新記録！ / ':'')+'最高 '+dist(S.best);$('resultDetails').replaceChildren();renderBreakdown(p,roundTaps,roundCharge,swipe,base,distance);if(!events.length)row('今回はイベントなし');let marked=new Set();for(let {e,before,after} of events){let a=row(e.icon+' '+e.name,`×${e.bp/10000} / +${dist(after-before)}`);if(newIds.has(e.id)&&!marked.has(e.id)){let b=document.createElement('span');b.className='new';b.textContent=' NEW';a.append(b);marked.add(e.id)}}if(newIds.size){let a=row(`新規登録 ${newIds.size}種類！ 最大鍛錬量 +${maxGain()}`);a.id='discovery'}window.scrollTo(0,0)}
 function commitPower(){if(phase!=='ready')return;let v=$('usePower').value.trim();if(/^\d+$/.test(v)){let n=big(v,1n);S.use=n<1n?1n:n>S.power?S.power:n;save()}powerUI()}
 $('rock').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();if(rockActive.has(e.pointerId))return;rockActive.add(e.pointerId);try{$('rock').setPointerCapture(e.pointerId)}catch{}audioInit();punch(e,$('rock'),$('rockZone'),$('rockFx'))});for(let t of ['pointerup','pointercancel','lostpointercapture'])$('rock').addEventListener(t,e=>rockActive.delete(e.pointerId));$('rock').addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)&&!e.repeat){e.preventDefault();audioInit();punch(null,$('rock'),$('rockZone'),$('rockFx'))}});
 $('launchArena').addEventListener('pointerdown',e=>{if(phase==='charge'||e.target.closest('#bag'))bagDown(e)});$('launchArena').addEventListener('pointermove',bagMove);for(let t of ['pointerup','pointercancel','lostpointercapture'])$('launchArena').addEventListener(t,bagEnd);for(let e of [$('rockZone'),$('launchArena')])e.addEventListener('contextmenu',x=>x.preventDefault());
