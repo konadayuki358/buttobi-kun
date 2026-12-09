@@ -51,3 +51,33 @@
 @keyframes hinokiSwing{0%{transform:translate(-135%,70%) rotate(-80deg);opacity:0}20%{opacity:1}40%{transform:translate(-85%,0) rotate(35deg);opacity:1}58%{transform:translate(-75%,-70%) rotate(100deg);opacity:1}100%{transform:translate(-45%,-40%) rotate(150deg);opacity:0}}
 .distanceBreakdown{background:white;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:13px;overflow-wrap:anywhere}.distanceBreakdown h3{font-size:14px;margin:0 0 5px}.distanceFormula{line-height:1.5;font-variant-numeric:tabular-nums}.distanceFormula div:last-child{font-weight:800;color:#a84524}.distanceTotal{margin-top:5px;padding-top:5px;border-top:1px solid var(--line);font-weight:700;color:#85583a}.eventRow strong{flex-shrink:0;max-width:50%;text-align:right;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.launching[data-event] #eventActor,.launching[data-event] .bag,.crowActor,.sheepActor,#eventActor .tableAngle,#eventActor .tableSide{animation:none}.launching[data-event=chabudai] #eventActor{transform:translateX(-80%)}#eventActor .tableSide{display:none}.launching[data-event=marimo] #eventActor{transform:translateX(-70%)}.launching[data-event=hinoki] #eventActor{transform:translateX(-100%)}}
+
+.bookIcon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px}
+
+
+/* v0.1.6: additional motion variants for extra common events. */
+.launching[data-motion=shoot] .bag{animation:shootAway .85s ease-out both}
+.launching[data-motion=shoot] #eventActor{animation:shootActor .85s ease-out both}
+.launching[data-motion=rush] .bag{animation:rushAway .85s ease-out both}
+.launching[data-motion=rush] #eventActor{animation:rushActor .85s ease-out both}
+.launching[data-motion=toss] .bag{animation:tossAway .85s ease-out both}
+.launching[data-motion=toss] #eventActor{animation:tossActor .85s ease-out both}
+.launching[data-motion=slap] .bag{animation:slapAway .85s ease-out both}
+.launching[data-motion=slap] #eventActor{animation:slapActor .85s ease-out both}
+.launching[data-motion=flick] .bag{animation:flickAway .85s ease-out both}
+.launching[data-motion=flick] #eventActor{animation:flickActor .85s ease-out both}
+.launching[data-motion=spray] .bag{animation:sprayAway .85s ease-out both}
+.launching[data-motion=spray] #eventActor{animation:sprayActor .85s ease-out both}
+@keyframes shootAway{0%{transform:translate(-58%,20%) rotate(75deg)}28%{transform:translate(-56%,25%) rotate(90deg)}48%{transform:translate(-10%,-10%) rotate(135deg)}100%{transform:translate(100%,-85%) rotate(260deg)}}
+@keyframes shootActor{0%{transform:translate(-180%,5%) scale(.85);opacity:0}30%{transform:translate(-95%,0) scale(1);opacity:1}55%{transform:translate(-65%,-10%) scale(1.05);opacity:1}100%{transform:translate(70%,-40%) scale(.95);opacity:0}}
+@keyframes rushAway{0%{transform:translate(-75%,15%) rotate(75deg)}24%{transform:translate(-65%,24%) rotate(82deg)}48%{transform:translate(-5%,-5%) rotate(120deg)}100%{transform:translate(120%,-35%) rotate(210deg)}}
+@keyframes rushActor{0%{transform:translate(-220%,0);opacity:0}25%{transform:translate(-105%,0);opacity:1}50%{transform:translate(-72%,0) scale(1.08);opacity:1}100%{transform:translate(95%,0);opacity:0}}
+@keyframes tossAway{0%{transform:translate(-50%,22%) rotate(80deg)}28%{transform:translate(-55%,38%) rotate(95deg)}45%{transform:translate(-45%,-95%) rotate(165deg)}100%{transform:translate(35%,-145%) rotate(310deg)}}
+@keyframes tossActor{0%{transform:translate(-180%,18%) scale(.85);opacity:0}28%{transform:translate(-100%,6%) scale(1);opacity:1}55%{transform:translate(-100%,12%) scale(1.12);opacity:1}100%{transform:translate(-100%,-25%) scale(1.04);opacity:0}}
+@keyframes slapAway{0%{transform:translate(-60%,18%) rotate(80deg)}25%{transform:translate(-70%,30%) rotate(92deg)}42%{transform:translate(-15%,-5%) rotate(125deg)}100%{transform:translate(110%,-22%) rotate(210deg)}}
+@keyframes slapActor{0%{transform:translate(-210%,0);opacity:0}26%{transform:translate(-105%,0);opacity:1}44%{transform:translate(-86%,-2%) scale(1.05);opacity:1}100%{transform:translate(75%,0);opacity:0}}
+@keyframes flickAway{0%{transform:translate(-50%,15%) rotate(80deg)}20%{transform:translate(-52%,25%) rotate(92deg)}34%{transform:translate(-10%,-35%) rotate(145deg) scale(.9)}100%{transform:translate(125%,-140%) rotate(300deg) scale(.82)}}
+@keyframes flickActor{0%{transform:translate(-60%,25%) scale(.5);opacity:0}24%{transform:translate(-52%,5%) scale(1);opacity:1}50%{transform:translate(-48%,-2%) scale(1.15);opacity:1}100%{transform:translate(-40%,-12%) scale(.9);opacity:0}}
+@keyframes sprayAway{0%{transform:translate(-55%,20%) rotate(78deg)}28%{transform:translate(-45%,10%) rotate(70deg)}60%{transform:translate(20%,-10%) rotate(98deg)}100%{transform:translate(120%,-30%) rotate(160deg)}}
+@keyframes sprayActor{0%{transform:translate(-185%,8%) scale(.8);opacity:0}26%{transform:translate(-110%,0) scale(1);opacity:1}50%{transform:translate(-86%,-2%) scale(1.06);opacity:1}100%{transform:translate(60%,-6%) scale(1.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.launching[data-motion=shoot] .bag,.launching[data-motion=shoot] #eventActor,.launching[data-motion=rush] .bag,.launching[data-motion=rush] #eventActor,.launching[data-motion=toss] .bag,.launching[data-motion=toss] #eventActor,.launching[data-motion=slap] .bag,.launching[data-motion=slap] #eventActor,.launching[data-motion=flick] .bag,.launching[data-motion=flick] #eventActor,.launching[data-motion=spray] .bag,.launching[data-motion=spray] #eventActor{animation:none}}
