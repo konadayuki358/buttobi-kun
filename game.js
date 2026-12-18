@@ -1,5 +1,5 @@
 'use strict';
-const C={tapMs:5000,earlyHoldMs:800,chargeMs:2000,flightMs:3000,eventMs:620,maxEvents:5,landMs:250,tapBP:100,chargeBP:10000,swipeBP:2000,swipePx:42,swipeSpeed:1.4,countWeights:[38,28,18,11,5],newPoolChance:0.45,followupChance:0.12,longPoolChance:0.28,blueOniFollowupChance:0.32};
+const C={tapMs:5000,earlyHoldMs:800,chargeMs:2000,flightMs:3000,eventMs:620,maxEvents:5,landMs:250,tapBP:100,chargeBP:10000,swipeBP:2000,swipePx:42,swipeSpeed:1.4,countWeights:[38,28,18,11,5],newPoolChance:0.45,followupChance:0.12,longPoolChance:0.28,blueOniFollowupChance:0.32,discoveryChance:0.75};
 // Add events here. min/max are metres; bp is multiplier in basis points.
 const EVENTS=[
 ['cat','猫のひと押し','🐈',0,null,38,11000,'猫が前足でちょいっと押した！'],
@@ -72,7 +72,19 @@ const LONG_EVENTS=[
 [10000, "saturn_juggle", "土星の輪っかでお手玉", "🪐", 10, 22000, "輪っかを一周して、出口からぽーん！", "roll"],
 [10000, "earth_return", "地球の裏側から「おかえり」", "🌏", 10, 19500, "着いたと思ったら、反対側から打ち返された！", "bounce"],
 [10000, "continent_pan", "巨大フライパンで大陸返し", "🍳🌎", 10, 24000, "ひっくり返されたのは大陸じゃなくて、ぶっとびくんだけ！", "toss"],
-[10000, "space_table", "宇宙ちゃぶ台返し", "🪐🪵💥", 10, 24800, "ついに飛ばしたちゃぶ台そのものが追いついた！", "roll"]
+[10000, "space_table", "宇宙ちゃぶ台返し", "🪐🪵💥", 10, 24800, "ついに飛ばしたちゃぶ台そのものが追いついた！", "roll"],
+[100, "kappa_skip", "河童の水切り五段跳び", "🥒💦", 10, 15800, "河童に小石と間違えられて、水面をぽんぽん五段跳び！", "bounce"],
+[100, "shachihoko_tail", "金のしゃちほこのしっぽ返し", "🏯🐟", 10, 17000, "屋根の端で金のしっぽがぴん！ 雲の高さまで巻き返した！", "toss"],
+[100, "giant_kite", "大凧にさらわれた！", "🪁🌬️", 10, 16400, "大凧のしっぽに引っかかって、山をひとっ飛び！", "ride"],
+[100, "yuki_snowball", "雪女の特大雪玉ころがし", "❄️⛄", 10, 18200, "雪玉から顔だけ出したまま、峠をころころ突破！", "roll"],
+[1000, "leviathan_breath", "リヴァイアサンの息吹", "🐉🌊", 10, 24500, "海から顔を出したリヴァイアサンのひと息で、波のトンネルを突き抜けた！", "spray"],
+[1000, "poseidon_thunder", "ポセイドンの雷", "🔱⚡", 10, 25300, "三叉槍を空へ掲げたら、海の上を青い稲妻が走った！", "burst"],
+[1000, "kraken_trampoline", "クラーケンの八本足トランポリン", "🐙🌊", 10, 21200, "落ちる先に次の足。八本ぜんぶで跳ね返された！", "bounce"],
+[1000, "iceberg_slalom", "氷山ペンギンの特急そり", "🐧🧊", 10, 18600, "ペンギンのそりに乗せられて、氷山の間をすいすい抜けた！", "ride"],
+[10000, "comet_pickup", "ほうき星に途中乗車", "☄️🌟", 10, 26200, "彗星のしっぽに乗ったら、次の停車駅は地球のずっと先！", "ride"],
+[10000, "aurora_whip", "オーロラの七色ジャンプ", "🌌🌈", 10, 23500, "ゆらゆら揺れる光に包まれて、七色の向こうへ飛び出した！", "float"],
+[10000, "black_hole_wrong_exit", "ブラックホール、出口まちがい", "🕳️✨", 10, 29500, "吸い込まれたと思ったら、反対側から勢いよく吐き出された！", "roll"],
+[10000, "galaxy_balloon", "銀河の巨大風船がぱーん！", "🎈💫", 10, 27000, "星まで詰まった風船が割れて、ぶっとびくんだけさらに加速！", "burst"]
 ].map(([minKm,id,name,icon,weight,bp,desc,motion])=>({id,name,icon,min:minKm*1000,max:null,weight,bp,desc,motion,group:'long',minKm,legacy:false}));
 EVENTS.push(...NEW_EVENTS,...LONG_EVENTS);
 const CONDITION_HINTS={odd:'奇数km帯で遭遇するかも（1km以上）',even:'偶数km帯で遭遇するかも（1km以上）',jackpot:'着地予定の整数mが77・777・7,777mで遭遇するかも',morning:'朝5:00〜10:59に遭遇するかも',night:'夜20:00〜翌4:59に遭遇するかも',after_baseball:'あるイベントの直後に遭遇するかも',after_chabudai:'あるイベントの直後に遭遇するかも'};
@@ -143,22 +155,27 @@ function isDistanceEvent(e){return e.max!==null||isParity(e)||e.condition==='jac
 function distancePriority(e){return e.condition==='jackpot'?-1:e.max!==null?e.max-e.min:Infinity}
 function nextEvent(mm,history,found,randomCount,hour=new Date().getHours()){
  if(history.length>=randomCount)return null;
- const usedIds=new Set(history),last=history.at(-1)??null;
+ const usedIds=new Set(history),seen=new Set(found),last=history.at(-1)??null;
  const pool=EVENTS.filter(e=>!usedIds.has(e.id)&&eligible(e,mm,last,hour));
  const needsVariety=!EVENTS.some(e=>usedIds.has(e.id)&&!isParity(e));
  const choices=needsVariety&&history.length===randomCount-1?pool.filter(e=>!isParity(e)):pool;
  const guaranteed=choices.filter(isDistanceEvent).sort((a,b)=>{
   const pa=distancePriority(a),pb=distancePriority(b);
   if(pa!==pb)return pa<pb?-1:1;
-  return Number(found.includes(a.id))-Number(found.includes(b.id));
+  return Number(seen.has(a.id))-Number(seen.has(b.id));
  });
- // Red and blue are independent finds; immediately after red, blue has its own follow-up roll.
+ // Keep exact/narrow distance rules and undiscovered parity events ahead of the ordinary draw.
+ if(guaranteed.some(e=>!isParity(e))||guaranteed.some(e=>!seen.has(e.id)))return guaranteed[0];
  const blue=last==='red_oni_swing'&&choices.find(e=>e.id==='blue_oni_swing');
- if(blue&&!guaranteed.some(e=>!isParity(e))&&Math.random()<C.blueOniFollowupChance)return blue;
- // An immediate follow-up can take a spare slot without blocking a narrow distance event.
+ if(blue&&Math.random()<C.blueOniFollowupChance)return blue;
+ // Time, distance, and preceding-event requirements still apply before discovery weighting.
+ const undiscovered=choices.filter(e=>e.weight>0&&!isDistanceEvent(e)&&!seen.has(e.id));
+ if(undiscovered.length&&Math.random()<C.discoveryChance){
+  const highest=Math.max(0,...undiscovered.map(e=>e.minKm||0));
+  return weighted(undiscovered,e=>e.weight*(e.minKm?(e.minKm===highest?6:2):1));
+ }
  const follow=choices.find(e=>e.condition==='after_baseball'||e.condition==='after_chabudai');
- if(follow&&(!guaranteed.length||guaranteed.every(isParity))&&history.length<randomCount-1&&
-    (history.length<randomCount||needsVariety||guaranteed.length)&&Math.random()<C.followupChance)return follow;
+ if(follow&&history.length<randomCount-1&&Math.random()<C.followupChance)return follow;
  if(guaranteed.length)return guaranteed[0];
  const long=choices.filter(e=>e.group==='long');
  if(long.length&&Math.random()<C.longPoolChance){
@@ -200,4 +217,3 @@ $('rock').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.butto
 $('launchArena').addEventListener('pointerdown',e=>{if(phase==='charge'||e.target.closest('#bag'))bagDown(e)});$('launchArena').addEventListener('pointermove',bagMove);for(let t of ['pointerup','pointercancel','lostpointercapture'])$('launchArena').addEventListener(t,bagEnd);for(let e of [$('rockZone'),$('launchArena')])e.addEventListener('contextmenu',x=>x.preventDefault());
 document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>show(x.dataset.screen));$('goFly').onclick=()=>show('launch');$('retry').onclick=()=>{reset();window.scrollTo(0,0)};$('resultTrain').onclick=()=>{reset();show('train')};$('settings').onclick=()=>show('options');$('backOptions').onclick=()=>show(previous);$('usePower').onchange=commitPower;$('usePower').onkeydown=e=>{if(e.key==='Enter'){commitPower();$('usePower').blur()}};$('maxPower').onclick=()=>{S.use=null;save();powerUI()};$('gainInput').onchange=()=>{let n=Number($('gainInput').value);if(Number.isFinite(n)&&n>=1){S.gain=clamp(Math.floor(n),1,maxGain());save();stats()}options()};$('maxGain').onclick=()=>{S.gain=null;save();stats();options()};$('sound').onchange=()=>{S.sound=$('sound').checked;audioEpoch++;stopChargeSound();save();if(S.sound)audioInit();else if(audio){for(const o of voices)try{o.stop()}catch{}voices.clear();audio.suspend().catch(()=>{})}};document.addEventListener('pointerdown',()=>{if(S.sound)audioInit()},{capture:true});document.addEventListener('pointerup',()=>{if(S.sound){if(audio&&audio.state!=='running')audio.resume().catch(()=>{});else audioInit()}},{capture:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(hold){updateCharge(performance.now());held=charge*C.chargeMs;hold=null;cancelAnimationFrame(raf)}presses.clear();active.clear();rockActive.clear();stopChargeSound()}});
 stats();reset();save();show('train');if(preview)$('offlineStatus').textContent='単体HTMLプレビュー（PWAインストールはZIP版）';else if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offlineStatus').textContent='オフライン準備済み'}).catch(()=>{$('offlineStatus').textContent='オフライン準備に失敗しました。再読み込みしてください。'});else $('offlineStatus').textContent='PWAはHTTPSまたはlocalhostで利用できます。';
-
