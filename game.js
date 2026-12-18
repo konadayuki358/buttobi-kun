@@ -84,10 +84,38 @@ const LONG_EVENTS=[
 [10000, "comet_pickup", "ほうき星に途中乗車", "☄️🌟", 10, 26200, "彗星のしっぽに乗ったら、次の停車駅は地球のずっと先！", "ride"],
 [10000, "aurora_whip", "オーロラの七色ジャンプ", "🌌🌈", 10, 23500, "ゆらゆら揺れる光に包まれて、七色の向こうへ飛び出した！", "float"],
 [10000, "black_hole_wrong_exit", "ブラックホール、出口まちがい", "🕳️✨", 10, 29500, "吸い込まれたと思ったら、反対側から勢いよく吐き出された！", "roll"],
-[10000, "galaxy_balloon", "銀河の巨大風船がぱーん！", "🎈💫", 10, 27000, "星まで詰まった風船が割れて、ぶっとびくんだけさらに加速！", "burst"]
+[10000, "galaxy_balloon", "銀河の巨大風船がぱーん！", "🎈💫", 10, 27000, "星まで詰まった風船が割れて、ぶっとびくんだけさらに加速！", "burst"],
+[100, "raijin_drum", "雷神の太鼓で雲を突き破る", "⚡🥁", 10, 20400, "太鼓がゴロゴロ鳴った瞬間、雲のてっぺんを突き抜けた！", "burst"],
+[100, "squid_ink_jet", "巨大ダイオウイカの墨ジェット", "🦑💨", 10, 18600, "墨を吐く勢いで、海面からジェット発進！", "spray"],
+[1000, "undersea_bubble_lift", "海底火山の泡エレベーター", "🫧🌋", 10, 22200, "海底から上がる大きな泡に乗ったら、海面よりずっと先まで！", "float"],
+[1000, "polar_aurora", "北極のオーロラに巻き上げられた", "❄️🌌", 10, 23200, "北極の風に乗って、オーロラのカーテンがふわりと押し上げた！", "ride"],
+[10000, "lunar_return_post", "月面から地球へ送り返す「おかえり便」", "🌕📦", 10, 28000, "月の郵便屋さんに「地球行き」の札を貼られて飛び直した！", "toss"]
 ].map(([minKm,id,name,icon,weight,bp,desc,motion])=>({id,name,icon,min:minKm*1000,max:null,weight,bp,desc,motion,group:'long',minKm,legacy:false}));
-EVENTS.push(...NEW_EVENTS,...LONG_EVENTS);
-const CONDITION_HINTS={odd:'奇数km帯で遭遇するかも（1km以上）',even:'偶数km帯で遭遇するかも（1km以上）',jackpot:'着地予定の整数mが77・777・7,777mで遭遇するかも',morning:'朝5:00〜10:59に遭遇するかも',night:'夜20:00〜翌4:59に遭遇するかも',after_baseball:'あるイベントの直後に遭遇するかも',after_chabudai:'あるイベントの直後に遭遇するかも'};
+const FESTIVAL_EVENTS=[
+["geyser", "間欠泉のど真ん中！", "♨️💦", 15, 16400, "着地した瞬間、間欠泉がドーン！ お湯ごと空へ！", "spray", null],
+["mikoshi", "お神輿わっしょい！", "🏮⛩️", 14, 14900, "わっしょいの掛け声で、お神輿からぽーん！", "bounce", null],
+["kusudama", "くす玉が割れて中身ごと発射！", "🎊✨", 14, 15100, "パーン！ お祝いの紙吹雪に混じって飛び出した！", "burst", null],
+["doryaa_man", "どりゃあおじさんのどりゃあパンチ！", "👊💨", 12, 19200, "「どりゃあ！」の一声。今の風圧だけじゃないよね？", "hit", null],
+["mochi_pestle", "餅つきの杵でぺったん返し", "🍡💥", 14, 15600, "餅より弾力があったので、杵のほうまで跳ねた！", "home", null],
+["sushi_belt", "回転寿司のレーンから場外へ", "🍣💨", 15, 13600, "皿に乗ったら特急レーン。注文席を通り過ぎた！", "ride", null],
+["abacus_bead", "巨大そろばんの玉に弾かれた", "🧮💥", 15, 14800, "ご破算で願いましては、ぶっとび君ひとつ！", "bounce", null],
+["cat_toy", "猫じゃらしのしなりでぴょーん", "🐈🌾", 17, 12800, "猫じゃらしが限界までしなって、逆にじゃらされた！", "toss", null],
+["furoshiki_parachute", "風呂敷パラシュートで逆上昇", "🪂🍃", 16, 13200, "降りるはずが、上昇気流に拾われてもう一度空へ！", "float", null],
+["takoyaki_flip", "たこ焼き返しの手違い", "🐙🥢", 14, 14400, "くるっと返すはずが、鉄板の外まで飛んでった！", "roll", null],
+["koinobori", "でっかい鯉のぼりに吸い込まれた", "🎏💨", 15, 15300, "口から入って、しっぽから勢いよく発射！", "ride", null],
+["futon_beater", "おばあちゃんの布団たたき一発", "👵🧹", 13, 17700, "ぱんっ！ 布団じゃないほうが、いい音で飛んでった！", "slap", null],
+["volcano_eruption", "噴火だー！", "🌋💥", 10, 22000, "間欠泉でひと安心したら、足元から今度は大噴火！", "burst", "after_geyser"],
+["festival_drum", "大太鼓のドドン返し", "🥁🏮", 10, 17600, "お神輿の次は大太鼓。最後のドドンでさらに跳んだ！", "home", "after_mikoshi"],
+["confetti_whirl", "紙吹雪のつむじ風", "🎊🌪️", 10, 16200, "くす玉の紙吹雪がぐるぐる巻いて、空高く持ち上げた！", "roll", "after_kusudama"],
+["doryaa_granny", "どりゃあおばあちゃんの「まだ甘い！」", "👵👊", 10, 24600, "おじさんの一撃では物足りない？ おばあちゃんが本気を出した！", "slap", "after_doryaa_man"],
+["repdigit_pinball", "ピンボールのボーナス突入！", "🎰🟡", 10, 19700, "ゾロ目がそろってピンボールのバンパーが一斉に光った！", "bounce", "repdigit_km"],
+["century_cannon", "キリ番お祝い砲！", "🎉🎇", 10, 20600, "100 km刻みのキリ番をお祝い！ 花火の中から飛び出した！", "burst", "century_km"]
+].map(([id,name,icon,weight,bp,desc,motion,condition])=>({id,name,icon,min:0,max:null,weight,bp,desc,motion,condition,group:condition?'special':'common',legacy:false}));
+const FESTIVAL_CHAIN={
+ after_geyser:'geyser',after_mikoshi:'mikoshi',after_kusudama:'kusudama',after_doryaa_man:'doryaa_man'
+};
+EVENTS.push(...NEW_EVENTS,...FESTIVAL_EVENTS,...LONG_EVENTS);
+const CONDITION_HINTS={after_geyser:'間欠泉の直後に遭遇するかも',after_mikoshi:'お神輿の直後に遭遇するかも',after_kusudama:'くす玉の直後に遭遇するかも',after_doryaa_man:'どりゃあおじさんの直後に遭遇するかも',repdigit_km:'着地予定距離の整数kmがゾロ目（22・111 kmなど）',century_km:'着地予定距離の整数kmが100の倍数（100 km以上）',odd:'奇数km帯で遭遇するかも（1km以上）',even:'偶数km帯で遭遇するかも（1km以上）',jackpot:'着地予定の整数mが77・777・7,777mで遭遇するかも',morning:'朝5:00〜10:59に遭遇するかも',night:'夜20:00〜翌4:59に遭遇するかも',after_baseball:'あるイベントの直後に遭遇するかも',after_chabudai:'あるイベントの直後に遭遇するかも'};
 const preview=window.BUTTOBI_PREVIEW===true,KEY=preview?'buttobi-kun.preview.save.v1':'buttobi-kun.pwa.save.v1';
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('ja-JP'),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function big(x,f=0n){try{let n=BigInt(x);return n>=0n?n:f}catch{return f}}
@@ -138,7 +166,10 @@ function baseDistance(p,t,c,s){return p*1000n*(10000n+BigInt(t)*BigInt(C.tapBP))
 function eligible(e,mm,previousId,hour){
  if(e.id===previousId||mm<BigInt(e.min)*1000n||(e.max!==null&&mm>BigInt(e.max)*1000n))return false;
  const km=mm/1000000n,m=mm/1000n;
+ if(Object.hasOwn(FESTIVAL_CHAIN,e.condition))return previousId===FESTIVAL_CHAIN[e.condition];
  switch(e.condition){
+ case 'repdigit_km':return km>=11n&&/^([1-9])\1+$/.test(km.toString());
+ case 'century_km':return km>=100n&&km%100n===0n;
  case 'odd':return km>=1n&&km%2n===1n;
  case 'even':return km>=1n&&km%2n===0n;
  case 'jackpot':return [77n,777n,7777n].includes(m);
@@ -151,8 +182,8 @@ function eligible(e,mm,previousId,hour){
 }
 // Re-evaluate landing rules after every hit. Keep narrow distance triggers ahead of parity.
 function isParity(e){return e.condition==='odd'||e.condition==='even'}
-function isDistanceEvent(e){return e.max!==null||isParity(e)||e.condition==='jackpot'}
-function distancePriority(e){return e.condition==='jackpot'?-1:e.max!==null?e.max-e.min:Infinity}
+function isDistanceEvent(e){return e.max!==null||isParity(e)||['jackpot','repdigit_km','century_km'].includes(e.condition)}
+function distancePriority(e){return e.condition==='jackpot'?-2:['repdigit_km','century_km'].includes(e.condition)?-1:e.max!==null?e.max-e.min:Infinity}
 function nextEvent(mm,history,found,randomCount,hour=new Date().getHours()){
  if(history.length>=randomCount)return null;
  const usedIds=new Set(history),seen=new Set(found),last=history.at(-1)??null;
@@ -165,7 +196,11 @@ function nextEvent(mm,history,found,randomCount,hour=new Date().getHours()){
   return Number(seen.has(a.id))-Number(seen.has(b.id));
  });
  // Keep exact/narrow distance rules and undiscovered parity events ahead of the ordinary draw.
- if(guaranteed.some(e=>!isParity(e))||guaranteed.some(e=>!seen.has(e.id)))return guaranteed[0];
+ if(guaranteed.some(e=>!isParity(e)))return guaranteed[0];
+ // A matching second act can occupy the next slot, without growing the flight's slot budget.
+ const secondAct=choices.find(e=>FESTIVAL_CHAIN[e.condition]===last);
+ if(secondAct&&Math.random()<(seen.has(secondAct.id)?0.30:0.65))return secondAct;
+ if(guaranteed.some(e=>!seen.has(e.id)))return guaranteed[0];
  const blue=last==='red_oni_swing'&&choices.find(e=>e.id==='blue_oni_swing');
  if(blue&&Math.random()<C.blueOniFollowupChance)return blue;
  // Time, distance, and preceding-event requirements still apply before discovery weighting.
