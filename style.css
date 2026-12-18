@@ -81,3 +81,6 @@
 @keyframes sprayAway{0%{transform:translate(-55%,20%) rotate(78deg)}28%{transform:translate(-45%,10%) rotate(70deg)}60%{transform:translate(20%,-10%) rotate(98deg)}100%{transform:translate(120%,-30%) rotate(160deg)}}
 @keyframes sprayActor{0%{transform:translate(-185%,8%) scale(.8);opacity:0}26%{transform:translate(-110%,0) scale(1);opacity:1}50%{transform:translate(-86%,-2%) scale(1.06);opacity:1}100%{transform:translate(60%,-6%) scale(1.1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.launching[data-motion=shoot] .bag,.launching[data-motion=shoot] #eventActor,.launching[data-motion=rush] .bag,.launching[data-motion=rush] #eventActor,.launching[data-motion=toss] .bag,.launching[data-motion=toss] #eventActor,.launching[data-motion=slap] .bag,.launching[data-motion=slap] #eventActor,.launching[data-motion=flick] .bag,.launching[data-motion=flick] #eventActor,.launching[data-motion=spray] .bag,.launching[data-motion=spray] #eventActor{animation:none}}
+
+.stats #best{white-space:nowrap;overflow-wrap:normal;overflow-x:auto;scrollbar-width:none;min-width:0}
+.stats #best::-webkit-scrollbar{display:none}
