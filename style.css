@@ -55,7 +55,7 @@
 .bookIcon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px}
 
 
-/* v0.1.7: additional motion variants for extra common events. */
+/* v0.1.8: additional motion variants for extra common events. */
 .launching[data-motion=shoot] .bag{animation:shootAway .62s ease-out both}
 .launching[data-motion=shoot] #eventActor{animation:shootActor .62s ease-out both}
 .launching[data-motion=rush] .bag{animation:rushAway .62s ease-out both}
